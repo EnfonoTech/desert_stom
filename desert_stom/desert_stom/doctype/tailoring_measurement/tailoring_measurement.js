@@ -188,6 +188,7 @@ frappe.ui.form.on("Tailoring Measurement", {
 
 	garment_type(frm) {
 		apply_garment_config(frm);
+		inject_item_indicator(frm);
 		refresh_style_preview(frm);
 	},
 
@@ -297,31 +298,51 @@ function inject_item_indicator(frm) {
 
 	if (total <= 0) return;
 
-	var label = 'Editing: <strong>' + frm.doc.cloth_name + '</strong>';
+	var label = 'Editing: <strong>' + frappe.utils.escape_html(frm.doc.cloth_name) + '</strong>';
 	if (total > 1) {
 		label += ' <span class="mii-count">(' + idx + ' of ' + total + ')</span>';
 	}
 
-	// Show "Copy from first item" button if this is not the first item
-	var copy_btn = "";
-	if (total > 1 && idx > 1) {
-		copy_btn = ' <button class="btn btn-xs btn-default mii-copy-btn" style="margin-left:12px;">'
-			+ '<i class="fa fa-copy"></i> Copy from ' + opts[0]
-			+ '</button>';
+	var $indicator = $('<div class="meas-item-indicator">' + label + '</div>');
+
+	// "Copy from" menu: every other item on the order. Skipped when the
+	// active item is not in the list (idx 0), since it would then offer itself.
+	var others = opts.filter(function(opt) { return opt !== frm.doc.cloth_name; });
+	if (idx > 0 && others.length && frm.doc.docstatus === 0) {
+		$indicator.append(make_copy_menu(frm, others));
 	}
 
-	var $section = $(frm.fields_dict.measurements_section.wrapper);
-	$section.find(".section-head").after(
-		'<div class="meas-item-indicator">' + label + copy_btn + '</div>'
-	);
-
-	// Bind copy button
-	$section.find(".mii-copy-btn").on("click", function() {
-		_copy_from_first_item(frm, opts[0]);
-	});
+	// Garment types like "Bottom" hide the Measurements section; use the
+	// Bottom Measurements section then, so the indicator stays visible.
+	var section = frm.fields_dict.measurements_section;
+	if (section.df.hidden) section = frm.fields_dict.bottom_measurements_section;
+	$(section.wrapper).find(".section-head").after($indicator);
 }
 
-function _copy_from_first_item(frm, first_key) {
+function make_copy_menu(frm, item_keys) {
+	var $menu = $('<div class="dropdown-menu mii-copy-menu"></div>');
+	item_keys.forEach(function(key) {
+		$('<button type="button" class="dropdown-item"></button>')
+			.text(key)
+			.on("click", function() { copy_from_item(frm, key); })
+			.appendTo($menu);
+	});
+
+	return $('<div class="dropdown mii-copy"></div>')
+		.append(
+			$('<button type="button" class="btn btn-xs btn-default dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"></button>')
+				.append('<i class="fa fa-copy"></i> ')
+				.append(document.createTextNode(__("Copy from")))
+		)
+		.append($menu);
+}
+
+// Blank numbers are "" when stored by this form but 0 when stored by the server
+function has_measurement(val) {
+	return val !== undefined && val !== null && val !== "" && val !== 0;
+}
+
+function copy_from_item(frm, source_key) {
 	var data;
 	try {
 		data = JSON.parse(frm.doc.measurements_json || "{}");
@@ -329,22 +350,31 @@ function _copy_from_first_item(frm, first_key) {
 		data = {};
 	}
 
-	var source = data[first_key];
-	if (!source || !Object.keys(source).length) {
-		frappe.show_alert({ message: __("No measurements saved for {0} yet.", [first_key]), indicator: "orange" }, 3);
+	var source = data[source_key] || {};
+	var filled = PER_ITEM_FIELDS.filter(function(field) { return has_measurement(source[field]); });
+
+	// An item that was only opened has an entry with, at most, a garment type
+	if (!filled.some(function(field) { return field !== "garment_type"; })) {
+		frappe.show_alert({
+			message: __("No measurements saved for {0} yet.", [frappe.utils.escape_html(source_key)]),
+			indicator: "orange"
+		}, 3);
 		return;
 	}
 
-	for (var i = 0; i < PER_ITEM_FIELDS.length; i++) {
-		var field = PER_ITEM_FIELDS[i];
-		var val = source[field];
-		if (val !== undefined && val !== null && val !== "") {
-			frm.doc[field] = val;
-		}
-	}
-	frm.refresh_fields();
+	filled.forEach(function(field) { frm.doc[field] = source[field]; });
+
+	// The copied garment type decides which sections and required fields show
+	apply_garment_config(frm);
 	frm.dirty();
-	frappe.show_alert({ message: __("Measurements copied from {0}. Adjust as needed.", [first_key]), indicator: "blue" }, 4);
+	update_progress(frm);
+	update_diagram_labels(frm);
+	inject_item_indicator(frm);
+	refresh_style_preview(frm);
+	frappe.show_alert({
+		message: __("Measurements copied from {0}. Adjust as needed.", [frappe.utils.escape_html(source_key)]),
+		indicator: "blue"
+	}, 4);
 }
 
 
