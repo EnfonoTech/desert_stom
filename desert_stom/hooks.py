@@ -29,6 +29,7 @@ fixtures = [
 				"stitching_status", "return_reason", "advance_collected",
 				"outstanding_amount", "measurement_count",
 				"customer_phone", "custom_phone",
+				"sales_order_id",
 				"profit_loss_section", "item_cost", "stitching_cost",
 				"total_cost", "profit_cb", "revenue", "estimated_profit",
 				"custom_pocket_style", "custom_cuff_type", "custom_stitching_type_",
