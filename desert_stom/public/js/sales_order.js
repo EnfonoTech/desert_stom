@@ -301,7 +301,7 @@ function show_measurement_dialog(frm) {
 						"collar_style", "collar_type",
 						"neck_style", "neck_type",
 						"hip", "hip_type", "special_button",
-						"custom_stitching_type_", "custom_kally_piece_",
+						"custom_stitching_type_", "custom_kally_piece_", "custom_hip_loose_3",
 						"custom_sleeve_loose_2", "custom_sleeve_loose_3", "custom_sleeve_loose_3_copy",
 						"custom_collar_length", "custom_neck_width",
 						"custom_patty_length", "custom_patty_model", "custom_patty_type",

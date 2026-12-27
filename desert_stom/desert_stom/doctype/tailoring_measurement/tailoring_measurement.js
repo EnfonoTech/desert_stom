@@ -81,7 +81,7 @@ var PER_ITEM_FIELDS = [
 	"collar_style", "collar_type", "neck_style", "neck_type",
 	"hip", "hip_type", "special_button",
 	"bt_waist", "bt_length", "bt_hip", "bt_loose", "bt_style",
-	"custom_stitching_type_", "custom_kally_piece_",
+	"custom_stitching_type_", "custom_kally_piece_", "custom_hip_loose_3",
 	"custom_sleeve_loose_2", "custom_sleeve_loose_3", "custom_sleeve_loose_3_copy",
 	"custom_collar_length", "custom_neck_width",
 	"custom_patty_length", "custom_patty_model", "custom_patty_type",
@@ -270,6 +270,9 @@ function load_from_json(frm) {
 			// wiping it. A brand-new item (no entry at all) falls through
 			// to the reset branch below instead, so it doesn't inherit
 			// whatever the previously active item's garment_type was.
+		} else if (field === "custom_hip_loose_3" && has_entry && !(field in item_data)) {
+			// Saved before Hip Loose 3 was kept per item: the document's own
+			// value is the only one there is, so keep it instead of showing 0.
 		} else {
 			var df = frm.fields_dict[field] && frm.fields_dict[field].df;
 			if (df && (df.fieldtype === "Float" || df.fieldtype === "Int" || df.fieldtype === "Currency")) {
