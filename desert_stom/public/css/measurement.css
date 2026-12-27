@@ -366,6 +366,27 @@
   font-weight: 400;
   margin-left: 4px;
 }
+.meas-item-indicator .mii-copy {
+  display: inline-block;
+  margin-left: 12px;
+}
+.meas-item-indicator .mii-copy-menu {
+  max-width: calc(100vw - 48px);
+  max-height: 50vh;
+  overflow-y: auto;
+}
+.meas-item-indicator .mii-copy-menu .dropdown-item {
+  white-space: normal;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+@media (max-width: 767px) {
+  /* Own line, so the menu opens from the left edge and stays on screen */
+  .meas-item-indicator .mii-copy {
+    display: block;
+    margin: 8px 0 0;
+  }
+}
 
 
 /* ─── ENSURE BUTTONS VISIBLE ─── */

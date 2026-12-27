@@ -6,7 +6,7 @@ app_email = "dev@enfono.com"
 app_license = "mit"
 
 # Includes in <head>
-app_include_css = ["/assets/desert_stom/css/measurement.css"]
+app_include_css = ["/assets/desert_stom/css/measurement.css?v=enfa-1846"]
 # DocType JS
 doctype_js = {
 	"Sales Order": "public/js/sales_order.js",
