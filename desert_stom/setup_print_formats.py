@@ -87,6 +87,11 @@ def create_print_formats():
 			<div class="mc-meas-unit">cm</div>
 		</div>
 		<div class="mc-meas-cell">
+			<div class="mc-meas-label">Hip Loose 3</div>
+			<div class="mc-meas-value">{{ doc.custom_hip_loose_3 or "-" }}</div>
+			<div class="mc-meas-unit">cm</div>
+		</div>
+		<div class="mc-meas-cell">
 			<div class="mc-meas-label">Bottom</div>
 			<div class="mc-meas-value">{{ doc.bottom or "-" }}</div>
 			<div class="mc-meas-unit">cm</div>

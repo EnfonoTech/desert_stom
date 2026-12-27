@@ -4,3 +4,4 @@
 
 [post_model_sync]
 # Patches added in this section will be executed after doctypes are migrated
+desert_stom.patches.add_hip_loose_3_to_measurement_cards
