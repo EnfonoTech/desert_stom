@@ -17,10 +17,18 @@ OR_DASH = '{{ hip_loose_3 or "-" }}'
 DOC_OR_DASH = '{{ doc.custom_hip_loose_3 or "-" }}'
 UNIT = "{% if hip_loose_3 != 'Check' %}cm{% endif %}"
 
+# wkhtmltopdf has no CSS grid and gives every cell its own row, so one more cell can
+# push the signature to a new page. There, Loose 2 and Hip Loose 3 share a row.
+# Browsers know @supports and keep the normal three-column grid.
+PAIR_CSS = """	.mc-pair { float: left; width: 50%; -webkit-box-sizing: border-box; box-sizing: border-box; }
+	.mc-pair + .mc-meas-cell:not(.mc-pair) { clear: both; }
+	@supports (display: grid) { .mc-pair { float: none; width: auto; } }
+</style>"""
+
 
 def cell(value, unit="cm"):
 	return (
-		'<div class="mc-meas-cell"><div class="mc-meas-label">Hip Loose 3</div>'
+		'<div class="mc-meas-cell mc-pair"><div class="mc-meas-label">Hip Loose 3</div>'
 		f'<div class="mc-meas-value">{value}</div><div class="mc-meas-unit">{unit}</div></div>'
 	)
 
@@ -30,6 +38,12 @@ def add_hip_loose_3(html):
 	if not html or FIELD in html:
 		return html
 
+	html = re.sub(
+		r'<div class="mc-meas-cell">(\s*<div class="mc-meas-label">Loose 2</div>)',
+		r'<div class="mc-meas-cell mc-pair">\1',
+		html,
+	).replace("</style>", PAIR_CSS, 1)
+
 	# Measurement Card 1 and Card2: one line per cell, empty ones left out
 	html = re.sub(
 		r"([ \t]*)(\{% if m\.get\('loose_2'\) %\}.*\{% endif %\})\n",
@@ -38,7 +52,7 @@ def add_hip_loose_3(html):
 	)
 	# Measurement Card: multi-line cell, empty ones shown as "-"
 	html = re.sub(
-		r'([ \t]*)<div class="mc-meas-cell">\s*<div class="mc-meas-label">Loose 2</div>\s*'
+		r'([ \t]*)<div class="mc-meas-cell mc-pair">\s*<div class="mc-meas-label">Loose 2</div>\s*'
 		r'<div class="mc-meas-value">\{\{ m\.get\("loose_2", ""\) or "-" \}\}</div>\s*'
 		r'<div class="mc-meas-unit">cm</div>\s*</div>\n',
 		lambda k: f"{k[0]}{k[1]}{VALUE}\n{k[1]}{cell(OR_DASH, UNIT)}\n",
@@ -46,7 +60,7 @@ def add_hip_loose_3(html):
 	)
 	# Measurement Card without per-cloth data: values straight from the document
 	return re.sub(
-		r'([ \t]*)<div class="mc-meas-cell"><div class="mc-meas-label">Loose 2</div>'
+		r'([ \t]*)<div class="mc-meas-cell mc-pair"><div class="mc-meas-label">Loose 2</div>'
 		r'<div class="mc-meas-value">\{\{ doc\.loose_2 or "-" \}\}</div>.*\n',
 		lambda k: f"{k[0]}{k[1]}{cell(DOC_OR_DASH)}\n",
 		html,
