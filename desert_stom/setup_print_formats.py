@@ -337,13 +337,9 @@ def create_print_formats():
 		<div><span class="so-label">Order Date: </span><span class="so-val">{{ frappe.format(doc.transaction_date, {"fieldtype": "Date"}) }}</span></div>
 		<div>
 			<span class="so-label">Status: </span>
-			{% if doc.stitching_status == "Stitching" %}
-				<span class="so-badge so-badge-stitching">Stitching</span>
-			{% elif doc.stitching_status == "Completed" %}
-				<span class="so-badge so-badge-completed">Completed</span>
-			{% else %}
-				<span class="so-badge so-badge-order">Order</span>
-			{% endif %}
+			{% set status = doc.stitching_status or "Order" %}
+			{% set color = "completed" if status in ("Process Completed", "Ready for Delivery", "Delivered") else "order" if status == "Order" else "stitching" %}
+			<span class="so-badge so-badge-{{ color }}">{{ _(status) }}</span>
 		</div>
 		<div><span class="so-label">Delivery Date: </span><span class="so-val">{{ frappe.format(doc.delivery_date, {"fieldtype": "Date"}) if doc.delivery_date else "-" }}</span></div>
 	</div>
