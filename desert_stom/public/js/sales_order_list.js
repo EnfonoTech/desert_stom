@@ -40,4 +40,18 @@ if (settings) {
 			return _orig(doc);
 		}
 	};
+
+	// ENFA-1548: show the order number in the list. On a computer the standard
+	// "ID" column already does it; every column except the title is hidden on
+	// phones, so there the number goes in front of the customer name.
+	settings.formatters = settings.formatters || {};
+	var _orig_customer_name = settings.formatters.customer_name;
+
+	settings.formatters.customer_name = function (value, df, doc) {
+		var text = _orig_customer_name ? _orig_customer_name(value, df, doc) : value;
+		if (window.innerWidth >= 768) {
+			return text;
+		}
+		return text && text !== doc.name ? doc.name + " · " + text : doc.name;
+	};
 }
